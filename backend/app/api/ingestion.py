@@ -4,9 +4,11 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 
+from app.api.auth import get_current_user
+from app.auth.policy import UserContext, evaluate_document_access
 from app.db.database import SessionLocal
 from app.db.models import Document, IngestionJob, IngestionJobItem
 from app.ingestion.pipeline import run_ingestion_job
@@ -67,25 +69,82 @@ def get_ingestion_job(job_uid: str) -> Dict[str, Any]:
         db.close()
 
 
-@router.get("/documents")
-def list_documents(limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
-    """List ingested documents."""
+@router.get("/ingestion/jobs")
+def list_ingestion_jobs(
+    limit: int = 20,
+    user: UserContext = Depends(get_current_user),
+) -> List[Dict[str, Any]]:
+    """List recent ingestion jobs (authenticated users)."""
     db = SessionLocal()
     try:
-        docs = db.query(Document).offset(offset).limit(limit).all()
+        jobs = db.query(IngestionJob).order_by(IngestionJob.id.desc()).limit(limit).all()
         return [
             {
-                "doc_id": d.doc_id,
-                "policy_id": d.policy_id,
-                "title": d.title,
-                "department": d.department,
-                "doc_type": d.doc_type,
-                "format": d.file_format,
-                "version": d.current_version,
-                "status": d.status,
-                "classification": d.classification,
+                "job_uid": j.job_uid,
+                "source_dir": j.source_dir,
+                "status": j.status,
+                "total_files": j.total_files,
+                "processed_files": j.processed_files,
+                "skipped_duplicates": j.skipped_duplicates,
+                "failed_files": j.failed_files,
+                "chunks_created": j.chunks_created,
+                "started_at": j.started_at.isoformat() if j.started_at else None,
+                "finished_at": j.finished_at.isoformat() if j.finished_at else None,
+                "error_summary": j.error_summary,
             }
-            for d in docs
+            for j in jobs
         ]
+    finally:
+        db.close()
+
+
+@router.get("/documents")
+def list_documents(
+    limit: int = 150,
+    offset: int = 0,
+    department: str = "",
+    doc_type: str = "",
+    include_non_approved: bool = False,
+    user: UserContext = Depends(get_current_user),
+) -> List[Dict[str, Any]]:
+    """List ingested documents filtered through backend RBAC/ABAC policy."""
+    db = SessionLocal()
+    try:
+        query = db.query(Document)
+        if department:
+            query = query.filter(Document.department == department)
+        if doc_type:
+            query = query.filter(Document.doc_type == doc_type)
+        docs = query.order_by(Document.doc_id.asc()).all()
+        authorized: List[Dict[str, Any]] = []
+        for d in docs:
+            allowed, _ = evaluate_document_access(
+                user,
+                {
+                    "department": d.department,
+                    "classification": d.classification,
+                    "region": d.region,
+                    "status": d.status,
+                    "allowed_departments": d.allowed_departments,
+                },
+                include_non_approved=include_non_approved,
+            )
+            if not allowed:
+                continue
+            authorized.append(
+                {
+                    "doc_id": d.doc_id,
+                    "policy_id": d.policy_id,
+                    "title": d.title,
+                    "department": d.department,
+                    "doc_type": d.doc_type,
+                    "format": d.file_format,
+                    "version": d.current_version,
+                    "status": d.status,
+                    "classification": d.classification,
+                    "region": d.region,
+                }
+            )
+        return authorized[offset : offset + limit]
     finally:
         db.close()
