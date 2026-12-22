@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Cpu, Lock, User } from "lucide-react";
+import { Cpu, Lock, Sparkles, User } from "lucide-react";
 import { useAuth } from "../lib/auth";
 
 const DEMO_ACCOUNTS = [
@@ -34,53 +34,53 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center">
-            <Cpu className="w-5 h-5 text-sky-400" />
+    <div className="min-h-screen dm-ambient-bg flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl bg-white/95 border border-slate-200/90 p-8 shadow-xl shadow-blue-900/10 dm-fade-up">
+        <div className="flex items-center gap-3.5 mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0176D3] via-[#2563EB] to-[#8B5CF6] flex items-center justify-center shadow-md shadow-blue-500/25">
+            <Cpu className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-white">DocuMind</h1>
-            <p className="text-xs text-slate-400">Nexora Technologies Pvt. Ltd.</p>
+            <h1 className="text-2xl font-bold tracking-tight text-[#172B4D]">DocuMind</h1>
+            <p className="text-xs font-medium text-[#526581]">Nexora Technologies Pvt. Ltd.</p>
           </div>
         </div>
 
-        <p className="text-sm text-slate-300 mb-6">
-          Sign in to access department-authorized enterprise knowledge intelligence.
+        <p className="text-sm text-[#526581] mb-6 leading-relaxed">
+          Sign in to access secure, department-authorized enterprise knowledge intelligence.
         </p>
 
         {error && (
-          <div className="mb-4 rounded-md border border-red-900/60 bg-red-950/40 px-3 py-2 text-xs text-red-200">
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Username</label>
+            <label className="block text-xs font-semibold text-[#172B4D] mb-1.5">Username</label>
             <div className="relative">
-              <User className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+              <User className="w-4 h-4 text-[#8293AA] absolute left-3.5 top-3" />
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
-                className="w-full rounded-md border border-slate-700 bg-slate-950 pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-[#172B4D] focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-[#0176D3]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Password</label>
+            <label className="block text-xs font-semibold text-[#172B4D] mb-1.5">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+              <Lock className="w-4 h-4 text-[#8293AA] absolute left-3.5 top-3" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full rounded-md border border-slate-700 bg-slate-950 pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-[#172B4D] focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-[#0176D3]"
               />
             </div>
           </div>
@@ -88,14 +88,15 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-sky-600 hover:bg-sky-500 disabled:opacity-50 py-2 text-sm font-medium text-white transition-colors cursor-pointer"
+            className="w-full rounded-xl bg-gradient-to-r from-[#0176D3] to-[#2563EB] hover:from-[#0B5CAB] hover:to-[#1D4ED8] disabled:opacity-50 py-3 text-sm font-semibold text-white shadow-md shadow-blue-500/25 transition-all cursor-pointer"
           >
             {submitting ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-slate-800">
-          <p className="text-[11px] uppercase tracking-wider text-slate-500 mb-2">
+        <div className="mt-6 pt-5 border-t border-slate-200">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#526581] mb-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
             Synthetic Demo Accounts
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -107,7 +108,7 @@ export function LoginPage() {
                   setUsername(acc.username);
                   setPassword(acc.password);
                 }}
-                className="px-2.5 py-1 rounded text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#EAF4FF] hover:bg-blue-100 text-[#0B5CAB] transition-colors cursor-pointer"
               >
                 {acc.label}
               </button>

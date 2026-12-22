@@ -25,55 +25,59 @@ export function AccessPage() {
       />
 
       {user && (
-        <div className="shrink-0 rounded-xl border border-slate-800 bg-slate-900/50 p-4 flex items-center gap-3">
-          <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="shrink-0 dm-card rounded-2xl p-4 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5 text-emerald-600" />
+          </div>
           <div className="text-sm">
-            <p className="text-white font-medium">
+            <p className="text-[#172B4D] font-bold">
               Current Session: {user.username} ({user.role})
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#526581] mt-0.5">
               Department: {user.department} · Region: {user.region}
             </p>
           </div>
         </div>
       )}
 
-      {isLoading && <p className="text-sm text-slate-400">Loading user directory...</p>}
+      {isLoading && <p className="text-sm text-[#526581]">Loading user directory...</p>}
 
       {isForbidden && (
-        <div className="rounded-xl border border-amber-800/60 bg-amber-950/30 p-4 flex items-center gap-3 text-sm text-amber-200">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-center gap-3 text-sm text-amber-800">
           <ShieldAlert className="w-5 h-5 shrink-0" />
           <span>Access denied (403). Viewing the user directory requires manager or administrator role.</span>
         </div>
       )}
 
       {isError && !isForbidden && (
-        <div className="rounded-xl border border-red-900/60 bg-red-950/40 p-4 text-sm text-red-200">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error instanceof Error ? error.message : "Failed to load users"}
         </div>
       )}
 
       {users && (
         <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
-          <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-slate-800 bg-slate-900/50">
-            <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-slate-900 border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+          <div className="flex-1 min-h-0 overflow-auto dm-card rounded-2xl">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 z-10 bg-[#F8FAFF] border-b border-slate-200 text-xs text-[#526581] uppercase tracking-wider">
                 <tr>
-                  <th className="px-4 py-3">Username</th>
-                  <th className="px-4 py-3">Full Name</th>
-                  <th className="px-4 py-3">Role</th>
-                  <th className="px-4 py-3">Department</th>
-                  <th className="px-4 py-3">Region</th>
+                  <th className="px-4 py-3.5">Username</th>
+                  <th className="px-4 py-3.5">Full Name</th>
+                  <th className="px-4 py-3.5">Role</th>
+                  <th className="px-4 py-3.5">Department</th>
+                  <th className="px-4 py-3.5">Region</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-slate-100">
                 {users.map((u) => (
-                  <tr key={u.username} className="hover:bg-slate-800/40">
-                    <td className="px-4 py-3 font-mono text-sky-300">{u.username}</td>
-                    <td className="px-4 py-3 text-slate-100">{u.full_name ?? "-"}</td>
-                    <td className="px-4 py-3 text-slate-300 capitalize">{u.role}</td>
-                    <td className="px-4 py-3 text-slate-300">{u.department}</td>
-                    <td className="px-4 py-3 text-slate-400">{u.region}</td>
+                  <tr key={u.username} className="hover:bg-[#F0F7FF] transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#0176D3]">
+                      {u.username}
+                    </td>
+                    <td className="px-4 py-3 text-[#172B4D] font-medium">{u.full_name ?? "-"}</td>
+                    <td className="px-4 py-3 text-[#526581] capitalize">{u.role}</td>
+                    <td className="px-4 py-3 text-[#526581]">{u.department}</td>
+                    <td className="px-4 py-3 text-[#8293AA]">{u.region}</td>
                   </tr>
                 ))}
               </tbody>

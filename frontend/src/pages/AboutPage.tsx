@@ -5,18 +5,20 @@ const STACK_SECTIONS = [
   {
     title: "Frontend",
     icon: Cpu,
+    accent: "text-[#0176D3] bg-[#EAF4FF]",
     items: [
       ["React + TypeScript", "Reusable, type-safe UI components catching bugs before runtime."],
-      ["Vite + Tailwind CSS", "Fast builds and consistent dark-navy enterprise styling."],
+      ["Vite + Tailwind CSS", "Fast builds and bright, responsive Agentforce-inspired design."],
       ["react-markdown + remark-gfm", "Safe Markdown answer rendering (tables, lists, code) without raw HTML."],
     ],
   },
   {
     title: "Backend & Storage",
     icon: Database,
+    accent: "text-[#0891B2] bg-cyan-50",
     items: [
-      ["FastAPI + Pydantic", "Validated REST APIs, typed request/response schemas, automatic OpenAPI docs."],
-      ["SQLite + SQLAlchemy", "Stores users, documents, versions, chunks, ingestion jobs, and audit events."],
+      ["FastAPI + Pydantic", "Validated REST APIs, typed schemas, automatic OpenAPI docs."],
+      ["SQLite + SQLAlchemy", "Stores users, documents, versions, chunks, jobs, and audit events."],
       ["SQLite FTS5 (BM25)", "Exact keyword and policy-ID search (e.g., XC123)."],
       ["Qdrant Local Persistent", "Stores local vector embeddings with zero external server required."],
     ],
@@ -24,6 +26,7 @@ const STACK_SECTIONS = [
   {
     title: "Embeddings, Retrieval & AI",
     icon: Search,
+    accent: "text-[#7C3AED] bg-[#F3EEFF]",
     items: [
       ["FastEmbed (all-MiniLM-L6-v2)", "Local CPU embeddings suited for 8 GB RAM Windows machines."],
       ["Reciprocal Rank Fusion (RRF)", "Combines semantic vector ranks with BM25 keyword ranks."],
@@ -34,10 +37,11 @@ const STACK_SECTIONS = [
   {
     title: "Security & Access Control",
     icon: Lock,
+    accent: "text-emerald-700 bg-emerald-50",
     items: [
       ["PBKDF2-HMAC-SHA256", "Salted password hashing — plaintext passwords are never stored."],
       ["HMAC-SHA256 Bearer Tokens", "Signed, expiring session tokens validated in trusted backend code."],
-      ["RBAC + ABAC Policy Engine", "Enforces role, department, region, classification, and document status before retrieval."],
+      ["RBAC + ABAC Policy Engine", "Enforces role, department, region, classification, and status before retrieval."],
     ],
   },
 ];
@@ -59,8 +63,8 @@ const STATUS_ITEMS = [
   { label: "Hybrid Retrieval (Qdrant + FTS5 + RRF) & Context Engineering", status: "Implemented & Tested" },
   { label: "Gemini (gemini-3.5-flash-lite) Live Generation & Citation Validation", status: "Implemented & Live-Verified" },
   { label: "LangGraph 7-Node Workflow & Dev Operations Centre", status: "Implemented & Tested" },
-  { label: "CrossEncoder Reranker & LangSmith Tracing", status: "Optional & Disabled by Default" },
-  { label: "Groq & OpenRouter Adapters", status: "Implemented (Pending Valid Credentials)" },
+  { label: "CrossEncoder Reranker & LangSmith Tracing", status: "Optional & Disabled" },
+  { label: "Groq & OpenRouter Adapters", status: "Pending Valid Credentials" },
 ];
 
 export function AboutPage() {
@@ -72,10 +76,10 @@ export function AboutPage() {
         whatDoesThisDo="Explains how DocuMind works, why each technology was selected, the complete RAG pipeline, and what is implemented vs optional."
       />
 
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-6 pb-6">
-        <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 space-y-3">
-          <h3 className="text-lg font-semibold text-white">What Problem Does DocuMind Solve?</h3>
-          <p className="text-sm text-slate-300 leading-relaxed">
+      <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-5 pb-6">
+        <section className="rounded-2xl bg-gradient-to-r from-[#0176D3] via-[#2563EB] to-[#8B5CF6] text-white p-7 shadow-lg shadow-blue-500/20">
+          <h3 className="text-xl font-bold mb-2">What Problem Does DocuMind Solve?</h3>
+          <p className="text-sm lg:text-base text-blue-50 leading-relaxed max-w-4xl">
             Employees often waste hours searching through policies, manuals, contracts, and spreadsheets across departments.
             DocuMind combines <strong>local CPU document indexing</strong>, <strong>hybrid semantic + keyword search</strong>,
             and <strong>strict backend RBAC/ABAC authorization</strong> with grounded LLM generation so employees get accurate,
@@ -84,17 +88,19 @@ export function AboutPage() {
         </section>
 
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {STACK_SECTIONS.map(({ title, icon: Icon, items }) => (
-            <div key={title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 space-y-3">
-              <div className="flex items-center gap-2 text-sky-400">
-                <Icon className="w-4 h-4" />
-                <h4 className="text-sm font-semibold text-white">{title}</h4>
+          {STACK_SECTIONS.map(({ title, icon: Icon, accent, items }) => (
+            <div key={title} className="dm-card dm-card-hover rounded-2xl p-5 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${accent}`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <h4 className="text-base font-bold text-[#172B4D]">{title}</h4>
               </div>
-              <dl className="space-y-2.5 text-xs">
+              <dl className="space-y-2.5 text-sm">
                 {items.map(([name, desc]) => (
                   <div key={name}>
-                    <dt className="font-semibold text-slate-100">{name}</dt>
-                    <dd className="text-slate-400 mt-0.5 leading-relaxed">{desc}</dd>
+                    <dt className="font-semibold text-[#172B4D]">{name}</dt>
+                    <dd className="text-xs text-[#526581] mt-0.5 leading-relaxed">{desc}</dd>
                   </div>
                 ))}
               </dl>
@@ -102,33 +108,36 @@ export function AboutPage() {
           ))}
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 space-y-3">
-          <div className="flex items-center gap-2 text-sky-400">
-            <Workflow className="w-4 h-4" />
-            <h3 className="text-base font-semibold text-white">Complete RAG Pipeline</h3>
+        <section className="dm-card rounded-2xl p-6 space-y-3">
+          <div className="flex items-center gap-2 text-[#0176D3]">
+            <Workflow className="w-5 h-5" />
+            <h3 className="text-base font-bold text-[#172B4D]">Complete RAG Pipeline</h3>
           </div>
-          <ol className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-200">
+          <ol className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm text-[#172B4D]">
             {PIPELINE_STEPS.map((s) => (
-              <li key={s} className="rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5">
+              <li
+                key={s}
+                className="rounded-xl border border-blue-100 bg-[#F5F9FF] px-4 py-2.5 font-medium"
+              >
                 {s}
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 space-y-3">
-          <h3 className="text-base font-semibold text-white">Implementation Status</h3>
+        <section className="dm-card rounded-2xl p-6 space-y-3">
+          <h3 className="text-base font-bold text-[#172B4D]">Implementation Status</h3>
           <div className="space-y-2">
             {STATUS_ITEMS.map((item) => (
               <div
                 key={item.label}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#F8FAFF] px-4 py-2.5 text-sm"
               >
-                <span className="inline-flex items-center gap-2 text-slate-200">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="inline-flex items-center gap-2 text-[#172B4D] font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   {item.label}
                 </span>
-                <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-sky-300 font-medium">
+                <span className="rounded-full bg-[#EAF4FF] border border-blue-200 px-3 py-0.5 text-xs text-[#0B5CAB] font-semibold">
                   {item.status}
                 </span>
               </div>

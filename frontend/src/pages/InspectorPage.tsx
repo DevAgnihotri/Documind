@@ -30,7 +30,7 @@ export function InspectorPage() {
       <PageIntro
         title="Pipeline Inspector"
         subtitle="Test live authorized hybrid retrieval (Semantic Qdrant + SQLite FTS5 BM25 + RRF)."
-        whatDoesThisDo="Understand how DocuMind processes a search request. Compare semantic vector scores, BM25 keyword scores, and fused Reciprocal Rank Fusion (RRF) scores."
+        whatDoesThisDo="Compare semantic vector scores, BM25 keyword scores, and fused Reciprocal Rank Fusion (RRF) scores side by side."
         whyUseful="Helps diagnose why a document ranked higher or lower before calling the LLM."
       />
 
@@ -39,12 +39,12 @@ export function InspectorPage() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="flex-1 min-w-[260px] rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+          className="flex-1 min-w-[260px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-[#172B4D] shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0176D3]"
         />
         <select
           value={mode}
           onChange={(e) => setMode(e.target.value as "hybrid" | "semantic" | "keyword")}
-          className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white"
+          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#172B4D] shadow-2xs"
         >
           <option value="hybrid">Hybrid (RRF)</option>
           <option value="semantic">Semantic (Qdrant)</option>
@@ -53,15 +53,15 @@ export function InspectorPage() {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 px-4 py-2 text-xs font-medium text-white cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0176D3] to-[#2563EB] hover:from-[#0B5CAB] hover:to-[#1D4ED8] disabled:opacity-50 px-5 py-2.5 text-sm font-semibold text-white shadow-sm cursor-pointer"
         >
-          <Search className="w-3.5 h-3.5" />
+          <Search className="w-4 h-4" />
           {loading ? "Searching..." : "Run Search"}
         </button>
       </form>
 
       {error && (
-        <div className="shrink-0 rounded-lg border border-red-900/60 bg-red-950/40 p-3 text-xs text-red-200">
+        <div className="shrink-0 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -69,41 +69,46 @@ export function InspectorPage() {
       <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
         {result && (
           <>
-            <p className="shrink-0 text-xs text-slate-400">
-              Latencies: semantic {result.latencies_ms.semantic_ms ?? 0} ms · keyword{" "}
-              {result.latencies_ms.keyword_ms ?? 0} ms · RRF {result.latencies_ms.rrf_ms ?? 0} ms ·
-              total {result.latencies_ms.total_ms ?? 0} ms
+            <p className="shrink-0 text-xs font-medium text-[#526581]">
+              Latencies: semantic <strong className="text-[#172B4D]">{result.latencies_ms.semantic_ms ?? 0} ms</strong> ·
+              keyword <strong className="text-[#172B4D]">{result.latencies_ms.keyword_ms ?? 0} ms</strong> ·
+              RRF <strong className="text-[#172B4D]">{result.latencies_ms.rrf_ms ?? 0} ms</strong> ·
+              total <strong className="text-[#0176D3]">{result.latencies_ms.total_ms ?? 0} ms</strong>
             </p>
-            <div className="flex-1 min-h-0 overflow-auto rounded-xl border border-slate-800 bg-slate-900/50">
-              <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-slate-900 border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+            <div className="flex-1 min-h-0 overflow-auto dm-card rounded-2xl">
+              <table className="w-full text-left text-sm">
+                <thead className="sticky top-0 z-10 bg-[#F8FAFF] border-b border-slate-200 text-xs text-[#526581] uppercase tracking-wider">
                   <tr>
-                    <th className="px-4 py-3">Rank</th>
-                    <th className="px-4 py-3">Doc ID</th>
-                    <th className="px-4 py-3">Dept</th>
-                    <th className="px-4 py-3">Sem Score</th>
-                    <th className="px-4 py-3">KW Score</th>
-                    <th className="px-4 py-3">RRF Score</th>
+                    <th className="px-4 py-3.5">Rank</th>
+                    <th className="px-4 py-3.5">Doc ID</th>
+                    <th className="px-4 py-3.5">Dept</th>
+                    <th className="px-4 py-3.5">Sem Score</th>
+                    <th className="px-4 py-3.5">KW Score</th>
+                    <th className="px-4 py-3.5">RRF Score</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-slate-100">
                   {result.final_chunks.map((c) => (
-                    <tr key={c.chunk_uid} className="hover:bg-slate-800/40">
-                      <td className="px-4 py-3 text-slate-300">{c.rrf_rank ?? "-"}</td>
-                      <td className="px-4 py-3 font-mono text-sky-300">{c.doc_id}</td>
-                      <td className="px-4 py-3 text-slate-300">{c.department}</td>
-                      <td className="px-4 py-3 text-slate-300">
+                    <tr key={c.chunk_uid} className="hover:bg-[#F0F7FF] transition-colors">
+                      <td className="px-4 py-3 text-[#526581] font-medium">{c.rrf_rank ?? "-"}</td>
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#0176D3]">
+                        {c.doc_id}
+                      </td>
+                      <td className="px-4 py-3 text-[#526581]">{c.department}</td>
+                      <td className="px-4 py-3 text-[#526581]">
                         {c.semantic_score != null ? c.semantic_score.toFixed(4) : "-"}
                       </td>
-                      <td className="px-4 py-3 text-slate-300">
+                      <td className="px-4 py-3 text-[#526581]">
                         {c.keyword_score != null ? c.keyword_score.toFixed(4) : "-"}
                       </td>
-                      <td className="px-4 py-3 text-emerald-300">{c.rrf_score.toFixed(5)}</td>
+                      <td className="px-4 py-3 text-emerald-600 font-semibold">
+                        {c.rrf_score.toFixed(5)}
+                      </td>
                     </tr>
                   ))}
                   {result.final_chunks.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-slate-400 text-sm">
+                      <td colSpan={6} className="px-4 py-10 text-center text-[#526581]">
                         No authorized candidates found.
                       </td>
                     </tr>
@@ -115,7 +120,7 @@ export function InspectorPage() {
           </>
         )}
         {!result && !loading && (
-          <div className="flex-1 flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900/40 text-sm text-slate-400">
+          <div className="flex-1 flex items-center justify-center dm-card rounded-2xl text-sm text-[#526581]">
             Click Run Search to inspect live retrieval rankings and scores.
           </div>
         )}

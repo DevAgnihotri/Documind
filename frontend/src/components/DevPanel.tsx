@@ -28,23 +28,27 @@ export function DevPanel({ title, endpoint, data, forceShow = false }: DevPanelP
   };
 
   return (
-    <div className="rounded-lg border border-blue-800/60 bg-slate-950 overflow-hidden">
-      <div className="flex items-center justify-between px-3.5 py-2 bg-blue-950/40 border-b border-blue-900/50">
+    <div className="rounded-xl border border-blue-200 bg-white overflow-hidden shadow-xs">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-[#EAF4FF] to-[#F3EEFF] border-b border-blue-100">
         <div className="flex items-center gap-2 text-xs">
-          <Terminal className="w-3.5 h-3.5 text-sky-400" />
-          <span className="font-semibold text-sky-200">{title}</span>
-          {endpoint && <code className="text-[11px] text-slate-400">{endpoint}</code>}
+          <Terminal className="w-4 h-4 text-[#0176D3]" />
+          <span className="font-semibold text-[#172B4D]">{title}</span>
+          {endpoint && (
+            <code className="text-[11px] font-mono bg-white/80 text-[#0B5CAB] px-1.5 py-0.5 rounded border border-blue-100">
+              {endpoint}
+            </code>
+          )}
         </div>
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium bg-white hover:bg-blue-50 text-[#172B4D] border border-slate-200 cursor-pointer transition-colors"
         >
-          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
           {copied ? "Copied" : "Copy JSON"}
         </button>
       </div>
-      <pre className="p-3.5 text-xs text-slate-200 overflow-x-auto max-h-72 overflow-y-auto font-mono leading-relaxed">
+      <pre className="p-4 text-xs bg-[#0F172A] text-slate-100 overflow-x-auto max-h-72 overflow-y-auto font-mono leading-relaxed">
         {formatted}
       </pre>
     </div>
