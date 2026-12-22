@@ -21,8 +21,14 @@ class IngestionRunRequest(BaseModel):
 
 
 @router.post("/ingestion/run")
-def start_ingestion(req: IngestionRunRequest, background_tasks: BackgroundTasks) -> Dict[str, Any]:
-    """Start a background ingestion job for a directory."""
+def start_ingestion(
+    req: IngestionRunRequest,
+    background_tasks: BackgroundTasks,
+    user: UserContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """Start a background ingestion job for a directory (admin only)."""
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin role required to start ingestion")
     src = Path(req.source_dir)
     if not src.exists():
         raise HTTPException(status_code=404, detail=f"Source directory not found: {src}")
@@ -40,8 +46,11 @@ def start_ingestion(req: IngestionRunRequest, background_tasks: BackgroundTasks)
 
 
 @router.get("/ingestion/jobs/{job_uid}")
-def get_ingestion_job(job_uid: str) -> Dict[str, Any]:
-    """Return progress and per-file errors for an ingestion job."""
+def get_ingestion_job(
+    job_uid: str,
+    user: UserContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """Return progress and per-file errors for an ingestion job (authenticated)."""
     db = SessionLocal()
     try:
         job = db.query(IngestionJob).filter(IngestionJob.job_uid == job_uid).first()

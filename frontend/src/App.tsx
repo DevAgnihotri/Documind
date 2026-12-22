@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AuthProvider, useAuth } from "./lib/auth";
+import { AboutPage } from "./pages/AboutPage";
 import { AccessPage } from "./pages/AccessPage";
+import { DevOpsPage } from "./pages/DevOpsPage";
 import { DocumentsPage } from "./pages/DocumentsPage";
 import { EvaluationPage } from "./pages/EvaluationPage";
 import { IngestionPage } from "./pages/IngestionPage";
@@ -37,10 +39,12 @@ export function App() {
             <Route path="/documents" element={<DocumentsPage />} />
             <Route path="/ingestion" element={<IngestionPage />} />
             <Route path="/inspector" element={<InspectorPage />} />
+            <Route path="/dev-ops" element={<DevOpsPage />} />
             <Route path="/access" element={<AccessPage />} />
             <Route path="/evaluation" element={<EvaluationPage />} />
             <Route path="/monitoring" element={<MonitoringPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/about" element={<AboutPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

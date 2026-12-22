@@ -139,3 +139,46 @@ def test_user_listing_rbac() -> None:
     assert s_unauth == 401
     assert s_emp == 403
     assert s_adm == 200
+
+
+def test_ingestion_endpoint_auth_guards() -> None:
+    init_db()
+    db = SessionLocal()
+    try:
+        seed_demo_users(db)
+    finally:
+        db.close()
+
+    async def _run() -> tuple[int, int, int, int]:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            r_job_unauth = await client.get("/api/ingestion/jobs/nonexistent")
+            r_run_unauth = await client.post("/api/ingestion/run", json={"source_dir": "./nonexistent"})
+            emp_tok = (
+                await client.post("/api/auth/login", json={"username": "fin_emp", "password": "Finance123!"})
+            ).json()["access_token"]
+            r_run_emp = await client.post(
+                "/api/ingestion/run",
+                headers={"Authorization": f"Bearer {emp_tok}"},
+                json={"source_dir": "./nonexistent"},
+            )
+            adm_tok = (
+                await client.post("/api/auth/login", json={"username": "admin", "password": "Admin123!"})
+            ).json()["access_token"]
+            r_run_adm = await client.post(
+                "/api/ingestion/run",
+                headers={"Authorization": f"Bearer {adm_tok}"},
+                json={"source_dir": "./nonexistent"},
+            )
+            return (
+                r_job_unauth.status_code,
+                r_run_unauth.status_code,
+                r_run_emp.status_code,
+                r_run_adm.status_code,
+            )
+
+    s_job_unauth, s_run_unauth, s_run_emp, s_run_adm = asyncio.run(_run())
+    assert s_job_unauth == 401
+    assert s_run_unauth == 401
+    assert s_run_emp == 403
+    assert s_run_adm == 404  # passes auth & admin guard, fails on missing directory

@@ -1,1 +1,111 @@
 @import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;
+  }
+}
+
+/* Subtle enterprise scrollbars for internal panels */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.7);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.9);
+}
+
+/* Safe, readable Markdown styles inside AI Workspace */
+.dm-markdown h1,
+.dm-markdown h2,
+.dm-markdown h3,
+.dm-markdown h4 {
+  color: #f8fafc;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.35;
+}
+.dm-markdown h1 { font-size: 1.25rem; }
+.dm-markdown h2 { font-size: 1.125rem; }
+.dm-markdown h3 { font-size: 1rem; }
+.dm-markdown p {
+  margin-bottom: 0.65rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+}
+.dm-markdown p:last-child {
+  margin-bottom: 0;
+}
+.dm-markdown ul,
+.dm-markdown ol {
+  margin: 0.5rem 0 0.75rem 1.25rem;
+  color: #e2e8f0;
+}
+.dm-markdown ul { list-style-type: disc; }
+.dm-markdown ol { list-style-type: decimal; }
+.dm-markdown li {
+  margin-bottom: 0.3rem;
+  line-height: 1.6;
+}
+.dm-markdown strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+.dm-markdown code {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  color: #7dd3fc;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: 0.85em;
+}
+.dm-markdown pre {
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  margin: 0.65rem 0;
+}
+.dm-markdown pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #e2e8f0;
+  font-size: 0.84rem;
+}
+.dm-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+.dm-markdown th,
+.dm-markdown td {
+  border: 1px solid #334155;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.dm-markdown th {
+  background: #0f172a;
+  color: #f1f5f9;
+  font-weight: 600;
+}
+.dm-markdown blockquote {
+  border-left: 3px solid #0ea5e9;
+  padding-left: 0.85rem;
+  color: #cbd5e1;
+  margin: 0.65rem 0;
+}

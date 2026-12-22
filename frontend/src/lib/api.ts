@@ -85,9 +85,16 @@ export interface NodeTraceItem {
   duration_ms: number;
   status: string;
   count: number;
+  started_at?: string;
+  purpose?: string;
+  input?: Record<string, unknown>;
+  output?: Record<string, unknown>;
+  warnings?: string[];
 }
 
 export interface AskResponse {
+  execution_id?: string;
+  query?: string;
   answer: string;
   citations: Citation[];
   evidence_coverage: string;

@@ -5,7 +5,14 @@ interface AuthContextValue {
   user: UserInfo | null;
   loading: boolean;
   lastAsk: AskResponse | null;
-  setLastAsk: (resp: AskResponse | null) => void;
+  executions: AskResponse[];
+  selectedExecutionId: string | null;
+  setSelectedExecutionId: (id: string | null) => void;
+  recordExecution: (resp: AskResponse) => void;
+  devMode: boolean;
+  setDevMode: (enabled: boolean) => void;
+  tourOpen: boolean;
+  setTourOpen: (open: boolean) => void;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
 }
@@ -15,7 +22,10 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [lastAsk, setLastAsk] = useState<AskResponse | null>(null);
+  const [executions, setExecutions] = useState<AskResponse[]>([]);
+  const [selectedExecutionId, setSelectedExecutionId] = useState<string | null>(null);
+  const [devMode, setDevMode] = useState<boolean>(false);
+  const [tourOpen, setTourOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -33,6 +43,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
+  const recordExecution = (resp: AskResponse) => {
+    const execId = resp.execution_id || `exec-${Date.now()}`;
+    const stamped = { ...resp, execution_id: execId };
+    setExecutions((prev) => [stamped, ...prev].slice(0, 20));
+    setSelectedExecutionId(execId);
+  };
+
   const login = async (username: string, password: string) => {
     const res = await api.login(username, password);
     setStoredToken(res.access_token);
@@ -42,11 +59,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setStoredToken(null);
     setUser(null);
-    setLastAsk(null);
+    setExecutions([]);
+    setSelectedExecutionId(null);
   };
 
+  const lastAsk =
+    executions.find((e) => e.execution_id === selectedExecutionId) ?? executions[0] ?? null;
+
   return (
-    <AuthContext.Provider value={{ user, loading, lastAsk, setLastAsk, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        lastAsk,
+        executions,
+        selectedExecutionId,
+        setSelectedExecutionId,
+        recordExecution,
+        devMode,
+        setDevMode,
+        tourOpen,
+        setTourOpen,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

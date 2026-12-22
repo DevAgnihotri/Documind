@@ -26,6 +26,8 @@ class AskRequest(BaseModel):
 
 
 class AskResponse(BaseModel):
+    execution_id: str = ""
+    query: str = ""
     answer: str
     citations: List[Citation] = Field(default_factory=list)
     evidence_coverage: str
@@ -63,6 +65,8 @@ def ask_endpoint(
     ctx = final_state.get("context")
     u = final_state.get("understanding")
     return AskResponse(
+        execution_id=final_state.get("execution_id", ""),
+        query=req.query,
         answer=gen.answer,
         citations=gen.citations,
         evidence_coverage=gen.evidence_coverage,
