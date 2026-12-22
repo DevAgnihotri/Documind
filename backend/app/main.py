@@ -11,6 +11,7 @@ from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.api.ingestion import router as ingestion_router
 from app.api.query import router as query_router
+from app.api.retrieval import router as retrieval_router
 from app.auth.seed import seed_demo_users
 from app.core.config import get_settings
 from app.core.logging import setup_logging
@@ -67,3 +68,4 @@ app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(ingestion_router)
 app.include_router(query_router)
+app.include_router(retrieval_router)

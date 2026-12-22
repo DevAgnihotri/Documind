@@ -31,6 +31,14 @@ class Settings(BaseSettings):
     parent_chunk_size_tokens: int = 1200
     max_file_size_mb: int = 25
 
+    # Retrieval & Reranking
+    initial_top_k: int = 30
+    final_top_k: int = 6
+    rrf_k: int = 60
+    similarity_threshold: float = 0.0
+    enable_reranker: bool = False
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
     llm_provider: str = "gemini"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
