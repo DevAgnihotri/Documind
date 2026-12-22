@@ -5,7 +5,8 @@ from pathlib import Path
 
 from sqlalchemy import text
 
-from app.db.database import SessionLocal, init_db
+import app.db.database as db_mod
+from app.db.database import init_db
 from app.db.models import Chunk, Document, DocumentVersion
 from app.ingestion.pipeline import run_ingestion_job
 from data_gen.writers import write_csv, write_docx, write_pdf, write_txt
@@ -39,7 +40,7 @@ def test_ingestion_all_formats_dedup_and_versioning(tmp_path: Path) -> None:
     assert res1["chunks_created"] >= 8  # at least 1 parent + 1 child per file
 
     # Verify parent-child relationship & FTS5
-    db = SessionLocal()
+    db = db_mod.SessionLocal()
     try:
         children = db.query(Chunk).filter(Chunk.is_parent == 0).all()
         assert len(children) >= 4
@@ -65,7 +66,7 @@ def test_ingestion_all_formats_dedup_and_versioning(tmp_path: Path) -> None:
     assert res3["processed_files"] == 1
     assert res3["skipped_duplicates"] == 3
 
-    db = SessionLocal()
+    db = db_mod.SessionLocal()
     try:
         doc = db.query(Document).filter(Document.doc_id == f"{prefix}_txt").first()
         assert doc is not None

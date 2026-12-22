@@ -8,8 +8,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.auth import router as auth_router
+from app.api.evaluation import router as evaluation_router
 from app.api.health import router as health_router
 from app.api.ingestion import router as ingestion_router
+from app.api.monitoring import router as monitoring_router
 from app.api.query import router as query_router
 from app.api.retrieval import router as retrieval_router
 from app.auth.seed import seed_demo_users
@@ -69,3 +71,5 @@ app.include_router(auth_router)
 app.include_router(ingestion_router)
 app.include_router(query_router)
 app.include_router(retrieval_router)
+app.include_router(evaluation_router)
+app.include_router(monitoring_router)
