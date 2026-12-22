@@ -78,8 +78,10 @@ def me(user: UserContext = Depends(get_current_user)) -> Dict[str, Any]:
 
 
 @router.get("/users")
-def list_demo_users() -> List[Dict[str, Any]]:
-    """List demo users (without password hashes) for the login/access UI."""
+def list_demo_users(user: UserContext = Depends(get_current_user)) -> List[Dict[str, Any]]:
+    """List demo users (without password hashes); restricted to admin and manager roles."""
+    if user.role not in {"admin", "manager"}:
+        raise HTTPException(status_code=403, detail="Insufficient permissions to list users")
     db = SessionLocal()
     try:
         users = db.query(User).all()

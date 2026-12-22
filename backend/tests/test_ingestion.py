@@ -1,5 +1,6 @@
 """Tests for Phase 3 ingestion, deduplication, versioning, and indexing."""
 
+import uuid
 from pathlib import Path
 
 from sqlalchemy import text
@@ -23,10 +24,11 @@ def test_ingestion_all_formats_dedup_and_versioning(tmp_path: Path) -> None:
     }
     secs = [{"heading": "Section 1", "body": "Refund limit is INR 50,000 for 2025."}]
 
-    write_txt(tmp_path / "doc_txt.txt", "Test TXT", meta, secs)
-    write_docx(tmp_path / "doc_docx.docx", "Test DOCX", meta, secs)
-    write_pdf(tmp_path / "doc_pdf.pdf", "Test PDF", meta, secs)
-    write_csv(tmp_path / "doc_csv.csv", [{"invoice_id": "INV-1", "amount": 1000}])
+    prefix = uuid.uuid4().hex[:8]
+    write_txt(tmp_path / f"{prefix}_txt.txt", "Test TXT", meta, secs)
+    write_docx(tmp_path / f"{prefix}_docx.docx", "Test DOCX", meta, secs)
+    write_pdf(tmp_path / f"{prefix}_pdf.pdf", "Test PDF", meta, secs)
+    write_csv(tmp_path / f"{prefix}_csv.csv", [{"invoice_id": "INV-1", "amount": 1000}])
 
     # 1. First ingestion
     res1 = run_ingestion_job(tmp_path)
@@ -54,7 +56,7 @@ def test_ingestion_all_formats_dedup_and_versioning(tmp_path: Path) -> None:
 
     # 3. Modify one file -> only 1 reprocessed, history preserved
     write_txt(
-        tmp_path / "doc_txt.txt",
+        tmp_path / f"{prefix}_txt.txt",
         "Test TXT",
         meta,
         [{"heading": "Section 1", "body": "Updated refund limit is INR 75,000."}],
@@ -65,7 +67,7 @@ def test_ingestion_all_formats_dedup_and_versioning(tmp_path: Path) -> None:
 
     db = SessionLocal()
     try:
-        doc = db.query(Document).filter(Document.doc_id == "doc_txt").first()
+        doc = db.query(Document).filter(Document.doc_id == f"{prefix}_txt").first()
         assert doc is not None
         vers = db.query(DocumentVersion).filter(DocumentVersion.document_id == doc.id).all()
         assert len(vers) == 2
