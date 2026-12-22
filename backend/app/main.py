@@ -1,0 +1,57 @@
+"""FastAPI application entrypoint."""
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.api.health import router as health_router
+from app.core.config import get_settings
+from app.core.logging import setup_logging
+from app.db.database import init_db
+from app.vectorstore.qdrant_client import get_qdrant_client
+
+settings = get_settings()
+setup_logging(settings.log_level)
+logger = logging.getLogger("documind.main")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Initialize local storage on startup."""
+    logger.info("Starting DocuMind backend")
+    init_db()
+    get_qdrant_client()
+    yield
+    logger.info("Shutting down DocuMind backend")
+
+
+app = FastAPI(
+    title="DocuMind API",
+    description="Enterprise Knowledge Intelligence for Nexora Technologies Pvt. Ltd.",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
+    """Return structured JSON error without leaking internals."""
+    logger.exception("Unhandled error: %s", exc)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"},
+    )
+
+
+app.include_router(health_router)

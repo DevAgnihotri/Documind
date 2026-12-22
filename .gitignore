@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Local Data & Databases
+data/
+*.db
+*.sqlite
+*.sqlite3
+qdrant_storage/
+uploads/
+logs/
+*.log
+
+masterprompt.md
+frontend/src/assets/uploads/
