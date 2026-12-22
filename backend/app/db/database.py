@@ -25,8 +25,25 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def init_db() -> None:
-    """Create database tables if they do not exist."""
+    """Create database tables and FTS5 virtual table if they do not exist."""
+    import app.db.models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                """
+                CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
+                    chunk_uid UNINDEXED,
+                    doc_id UNINDEXED,
+                    policy_id,
+                    title,
+                    section_heading,
+                    text
+                )
+                """
+            )
+        )
 
 
 def check_sqlite_health() -> Dict[str, str]:

@@ -21,6 +21,15 @@ class Settings(BaseSettings):
     sqlite_db_path: str = "./data/documind.db"
     qdrant_path: str = "./data/qdrant_storage"
     upload_dir: str = "./data/uploads"
+    qdrant_collection_name: str = "documind_chunks"
+
+    # Ingestion & Embeddings (CPU-friendly defaults for 8 GB RAM)
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_batch_size: int = 32
+    chunk_size_tokens: int = 500
+    chunk_overlap_tokens: int = 75
+    parent_chunk_size_tokens: int = 1200
+    max_file_size_mb: int = 25
 
     llm_provider: str = "gemini"
     gemini_api_key: str = ""

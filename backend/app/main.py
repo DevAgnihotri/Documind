@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.health import router as health_router
+from app.api.ingestion import router as ingestion_router
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.db.database import init_db
@@ -55,3 +56,4 @@ async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSON
 
 
 app.include_router(health_router)
+app.include_router(ingestion_router)
