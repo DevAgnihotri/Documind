@@ -7,11 +7,13 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.api.ingestion import router as ingestion_router
+from app.auth.seed import seed_demo_users
 from app.core.config import get_settings
 from app.core.logging import setup_logging
-from app.db.database import init_db
+from app.db.database import SessionLocal, init_db
 from app.vectorstore.qdrant_client import get_qdrant_client
 
 settings = get_settings()
@@ -24,6 +26,11 @@ async def lifespan(_app: FastAPI):
     """Initialize local storage on startup."""
     logger.info("Starting DocuMind backend")
     init_db()
+    db = SessionLocal()
+    try:
+        seed_demo_users(db)
+    finally:
+        db.close()
     get_qdrant_client()
     yield
     logger.info("Shutting down DocuMind backend")
@@ -56,4 +63,5 @@ async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSON
 
 
 app.include_router(health_router)
+app.include_router(auth_router)
 app.include_router(ingestion_router)
